@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>3D Room Viewer</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f3f6fa;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 1rem;
+    }
+    #viewer-container {
+      width: 100%;
+      height: 80vh;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 0 12px rgba(0,0,0,0.1);
+      margin-bottom: 1rem;
+    }
+    .controls {
+      display: flex;
+      gap: 10px;
+    }
+    input[type="file"] {
+      padding: 0.5rem;
+    }
+    button {
+      padding: 0.5rem 1rem;
+      border: none;
+      background: #7ED957;
+      color: white;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    button:hover {
+      background: #6ac148;
+    }
+  </style>
+</head>
+<body>
+
+  <h2>3D Room Viewer</h2>
+
+  <div id="viewer-container"></div>
+
+  <div class="controls">
+    <input type="file" id="textureInput" accept="image/*">
+    <button onclick="enterFullscreen()">Fullscreen</button>
+    <button onclick="captureScreenshot()">Download</button>
+  </div>
+
+  <!-- Include Three.js, DRACO, KTX2, OrbitControls -->
+  <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/examples/js/loaders/GLTFLoader.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/examples/js/controls/OrbitControls.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/examples/js/loaders/DRACOLoader.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/examples/js/loaders/KTX2Loader.js"></script>
+
+  <!-- Common viewer logic -->
+  <script src="common.js"></script>
+
+  <script>
+    const meshGroups = {
+      A: Array.from({length: 24}, (_, i) => `A${String(i + 1).padStart(3, '0')}`),
+      B: Array.from({length: 24}, (_, i) => `B${String(i + 1).padStart(3, '0')}`),
+      C: Array.from({length: 24}, (_, i) => `C${String(i + 1).padStart(3, '0')}`),
+      D: Array.from({length: 24}, (_, i) => `D${String(i + 1).padStart(3, '0')}`)
+    };
+
+    document.getElementById('textureInput').addEventListener('change', async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+
+      const imgURL = URL.createObjectURL(file);
+      const loader = new THREE.TextureLoader();
+
+      loader.load(imgURL, (baseTexture) => {
+        baseTexture.encoding = THREE.sRGBEncoding;
+
+        // Create 4 rotated versions
+        const textures = {
+          A: baseTexture,
+          B: baseTexture.clone(),
+          C: baseTexture.clone(),
+          D: baseTexture.clone()
+        };
+
+        textures.B.center.set(0.5, 0.5); textures.B.rotation = Math.PI / 2;
+        textures.C.center.set(0.5, 0.5); textures.C.rotation = Math.PI;
+        textures.D.center.set(0.5, 0.5); textures.D.rotation = 3 * Math.PI / 2;
+
+        init3DViewer({
+          glbPath: 'models/room_model.glb',
+          meshGroups,
+          textures,
+          containerId: 'viewer-container'
+        });
+      });
+    });
+
+    function enterFullscreen() {
+      const elem = document.getElementById('viewer-container');
+      if (elem.requestFullscreen) elem.requestFullscreen();
+    }
+
+    function captureScreenshot() {
+      const link = document.createElement('a');
+      link.download = 'viewer.png';
+      link.href = document.querySelector('canvas').toDataURL();
+      link.click();
+    }
+  </script>
+
+</body>
+</html>

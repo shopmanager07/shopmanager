@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Subscription Payment - Shop Manager</title>
+  <style>
+    body { font-family: 'Segoe UI', sans-serif; margin: 0; background: #f5f9ff; color: #333; }
+    header { background-color: #7ED957; color: white; padding: 5px; text-align: center; } /* smaller padding */
+    @media (max-width: 600px) {
+      header { padding: 3px; } /* even smaller on mobile */
+    }
+    .container { max-width: 1000px; margin: auto; padding: 20px; }
+    h2 { text-align: center; margin-bottom: 30px; }
+    .input-wrapper { text-align: center; margin-bottom: 30px; }
+    .input-wrapper input { padding: 10px; width: 250px; border-radius: 6px; border: 1px solid #ccc; }
+
+   .plans {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px; /* reduced from 20px to 10px */
+  justify-items: center;
+}
+@media (min-width: 768px) {
+  .plans {
+    grid-template-columns: repeat(2, 1fr); /* two per row on desktop */
+    gap: 15px; /* reduced from 20px to 15px */
+  }
+}
+
+    .plan {
+      background: white;
+      border-radius: 12px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+      padding: 20px;
+      width: 230px;
+      text-align: center;
+      border: 2px solid #7ED957;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .plan:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 6px 15px rgba(0,0,0,0.15);
+    }
+    .plan-title { font-size: 18px; font-weight: bold; margin-bottom: 8px; }
+    .plan-desc { font-size: 13px; margin-bottom: 6px; color: #444; }
+    .plan-price { font-size: 14px; margin-bottom: 15px; }
+    .pay-btn {
+      padding: 10px 16px;
+      background-color: #7ED957;
+      border: none;
+      color: white;
+      font-size: 14px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .pay-btn:hover { background-color: #6cc14d; }
+
+    footer { text-align: center; padding: 20px; font-size: 14px; color: #888; }
+  </style>
+</head>
+<body>
+
+<header>
+  <h3>Shop Manager - Subscription Plans</h3>
+</header>
+
+<div class="container">
+  <h2>Select a Plan</h2>
+
+  <div class="input-wrapper">
+    <input type="text" id="shopId" placeholder="Enter your Shop ID" />
+  </div>
+
+  <div class="plans">
+    <div class="plan">
+      <div class="plan-title">1 Week Trial</div>
+      <div class="plan-desc">All premium features are available</div>
+      <div class="plan-price"><b>₹199 + GST</b></div>
+      <button class="pay-btn" onclick="payNow('trial')">Pay</button>
+    </div>
+
+    <div class="plan">
+      <div class="plan-title">1 Month</div>
+      <div class="plan-desc">All premium features are available</div>
+      <div class="plan-price"><b>₹1999 + GST</b></div>
+      <button class="pay-btn" onclick="payNow('monthly')">Pay</button>
+    </div>
+
+    <div class="plan">
+      <div class="plan-title">3 Months</div>
+      <div class="plan-desc">All premium features are available</div>
+      <div class="plan-price"><b>₹5247 + GST</b></div>
+      <button class="pay-btn" onclick="payNow('quarterly')">Pay</button>
+    </div>
+
+    <div class="plan">
+      <div class="plan-title">6 Months</div>
+      <div class="plan-desc">All premium features are available</div>
+      <div class="plan-price"><b>₹8994 + GST</b></div>
+      <button class="pay-btn" onclick="payNow('halfyearly')">Pay</button>
+    </div>
+  </div>
+</div>
+
+<footer>
+  &copy; 2025 Shop Manager. All rights reserved.
+</footer>
+
+<!-- Razorpay -->
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+<script>
+  async function payNow(planType) {
+    const shopId = document.getElementById("shopId").value.trim();
+    if (!shopId) {
+      alert("Please enter your Shop ID before proceeding.");
+      return;
+    }
+    try {
+      const res = await fetch("/create-order", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ planType, shopId })
+      });
+      const data = await res.json();
+      if (!data.order) throw new Error("Failed to create order");
+
+      const options = {
+        key: "rzp_test_I9i9bMxdvZ26JZ",
+        amount: data.order.amount,
+        currency: "INR",
+        name: "Shop Manager",
+        description: `${planType} Subscription`,
+        order_id: data.order.id,
+        handler: async function (response) {
+          alert("✅ Payment successful!");
+          await fetch("/payment-success", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              shopId: shopId,
+              planType: planType,
+              paymentId: response.razorpay_payment_id
+            })
+          });
+          alert("✅ Subscription activated. You may now access your features.");
+        },
+        prefill: { name: "Shop Owner", contact: "", email: "" },
+        theme: { color: "#7ED957" }
+      };
+      const rzp = new Razorpay(options);
+      rzp.open();
+    } catch (err) {
+      console.error(err);
+      alert("❌ Something went wrong. Please try again.");
+    }
+  }
+</script>
+
+</body>
+</html>

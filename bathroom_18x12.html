@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Bathroom 3D Viewer (18x12)</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <style>
+    body { background: #f3f6fa; margin: 0; font-family: 'Segoe UI', Arial, sans-serif;}
+    h1 { color: #7ED957; margin-top: 26px; text-align:center; font-size:2rem; font-weight:800; }
+    .back-btn {margin: 28px 0 0 18px; display:inline-block;}
+    .back-btn button { background: #fff; color: #7ED957; font-weight:700; border:none; border-radius: 9px; padding:9px 20px; font-size:1rem; box-shadow: 0 2px 8px #7ED95722; cursor:pointer;}
+    .back-btn button:hover { background: #7ED957; color:#fff;}
+    .center { display:flex; flex-direction:column; align-items:center; margin-top:20px;}
+    #upload-section { max-width:500px; margin:0 auto; background:#fff; box-shadow: 0 6px 32px #7ED95722; border-radius:18px; padding: 26px 16px 22px 16px;}
+    .slot-row { display:flex; align-items:center; gap:10px; margin-bottom:8px;}
+    .upload-btn, .qr-btn { background:#7ED957; color:#fff; border:none; border-radius:8px; font-weight:600; font-size:1rem; padding:8px 16px; cursor:pointer;}
+    .qr-btn { background: #fff; color:#7ED957; border:2px solid #7ED957;}
+    .upload-btn:hover, .qr-btn:hover { background: #60c239; color: #fff;}
+    .img-preview { width:54px; height:44px; border-radius:7px; border:2px solid #eee; box-shadow: 0 2px 8px #7ED95722; object-fit:cover;}
+    .generate-btn { width:100%; background: #222; color:#fff; border-radius:11px; border:none; padding:14px 0; font-size:1.1rem; font-weight:700; margin-top:13px; cursor:pointer;}
+    #viewer-section { display:none; position:fixed; inset:0; background:#181e24e6; z-index:20; align-items:center; justify-content:center; flex-direction:column;}
+    #viewer-container { width:90vw; max-width:930px; height:68vh; background:#222; border-radius:18px; box-shadow:0 10px 44px #7ED95722; margin:0 auto; position:relative;}
+    #viewer-close { position:absolute; top:18px; right:25px; background:#fff; color:#222; border-radius:50%; border:none; width:42px; height:42px; font-size:1.6rem; font-weight:800; cursor:pointer; }
+    #viewer-close:hover { background:#7ED957; color:#fff;}
+    #fullscreen-btn { position:absolute; bottom:24px; right:28px; background:#7ED957; color:#fff; border:none; border-radius:9px; padding:10px 20px; font-weight:600; font-size:1rem; cursor:pointer; }
+    #screenshot-btn { position:absolute; bottom:24px; left:28px; background:#fff; color:#7ED957; border:2px solid #7ED957; border-radius:9px; padding:10px 22px; font-weight:600; font-size:1rem; cursor:pointer; }
+    .loading-spinner { display:block; width:38px; height:38px; border:4px solid #7ED957; border-top:4px solid #fff; border-radius:50%; animation: spin 1s linear infinite; margin:52px auto 0 auto;}
+    @keyframes spin { 100% { transform: rotate(360deg);} }
+    @media (max-width:650px) { #viewer-container { height:48vw;} #upload-section { max-width:97vw; padding:22px 5vw;} }
+  </style>
+   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r134/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.134.0/examples/js/loaders/GLTFLoader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.134.0/examples/js/loaders/DRACOLoader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.134.0/examples/js/controls/OrbitControls.js"></script>
+<script src="https://unpkg.com/html5-qrcode"></script>
+<script src="js/3dviewer.js"></script>
+<script>
+  import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.161.0/build/three.module.js';
+  import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.161.0/examples/jsm/loaders/GLTFLoader.js';
+  import { KTX2Loader } from 'https://cdn.jsdelivr.net/npm/three@0.161.0/examples/jsm/loaders/KTX2Loader.js';
+  import { OrbitControls } from 'https://cdn.jsdelivr.net/npm/three@0.161.0/examples/jsm/controls/OrbitControls.js';
+
+  window.THREE = THREE;
+  window.GLTFLoader = GLTFLoader;
+  window.KTX2Loader = KTX2Loader;
+  window.OrbitControls = OrbitControls;
+  
+</script>
+</head>
+<body>
+  <div class="back-btn"><a href="bathroom.html"><button>← Back</button></a></div>
+  <h1>Bathroom 3D Viewer (18x12)</h1>
+  <div class="center">
+    <div id="upload-section">
+      <div style="font-size:1.18rem;font-weight:700;text-align:center;color:#333;margin-bottom:18px;">
+        Upload/Scan images for Bathroom
+      </div>
+      <div id="slot-group"></div>
+      <button class="generate-btn" onclick="generate3D()">Generate 3D</button>
+    </div>
+  </div>
+  <div id="viewer-section">
+    <div style="position:relative;width:100%;">
+      <button id="viewer-close" onclick="closeViewer()">×</button>
+      <div id="viewer-container"></div>
+      <button id="fullscreen-btn" onclick="toggleFullscreen()">Fullscreen</button>
+      <button id="screenshot-btn" onclick="downloadScreenshot()">Download</button>
+    </div>
+  </div>
+  <div id="qr-reader" style="display:none; position:fixed; inset:0; background:#222c; z-index:50; align-items:center; justify-content:center;">
+    <div style="max-width:360px;margin:auto;"></div>
+  </div>
+  <script>
+    // ---------- Mesh Groups Configuration ----------
+    const meshGroups = {
+      'D': [
+  'D001', 'D002', 'D003', 'D004', 'D005', 'D009', 'D010',
+  'D011', 'D012', 'D013', 'D014', 'D015', 'D016', 'D017', 'D020',
+  'D021', 'D022', 'D023', 'D028', 'D029', 'D030',
+  'D031', 'D032', 'D033', 'D034', 'D035', 'D036', 'D039', 'D040',
+  'D041', 'D042', 'D047', 'D048', 'D049', 'D050',
+  'D051', 
+],
+'HL': [
+  'HL002', 'HL003', 'HL004', 'HL005', 'HL006', 'HL007', 'HL008', 'HL009', 'HL010',
+  'HL013', 'HL014', 'HL015', 'HL016', 
+  'HL021', 'HL022', 'HL023', 'HL024', 'HL025'
+],
+'F': [
+  'F003', 'F004', 'F005', 'F006', 'F007', 'F008', 'F009', 'F010',
+  'F021', 'F022', 'F023', 'F026', 'F027', 'F028'
+],
+'L': [
+  'L001', 'L002', 'L003', 'L004', 'L005', 'L006', 'L007', 'L008', 'L009', 'L010',
+  'L015', 'L016', 'L017', 'L018', 'L019', 'L020',
+  'L021', 'L022', 'L032', 'L033', 'L034', 'L035', 'L036', 'L037', 'L038', 'L039', 'L040',
+  'L041', 'L044', 'L045', 'L046', 'L047', 'L048', 'L049', 
+  'L051', 'L053'
+]
+
+    };
+
+    const glbFile = "models/BATHWALL18X12.glb"; // Update with your actual file path
+
+    // --------- INIT THE 3D VIEWER ----------
+    init3DViewer(meshGroups, glbFile, 'Bathroom 3D Viewer');
+  </script>
+</body>
+</html>

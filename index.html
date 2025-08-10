@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Shop Manager - Splash Screen</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    :root {
+      --main-green: #7ED957;
+      --white: #fff;
+      --shadow: 0 8px 32px 0 rgba(34, 49, 63, 0.1);
+    }
+
+    body, html {
+      height: 100%;
+      margin: 0;
+      padding: 0;
+      background: var(--main-green);
+      width: 100vw;
+      height: 100vh;
+      font-family: 'Segoe UI', Arial, sans-serif;
+      overflow: hidden;
+    }
+
+    .splash-container {
+      height: 100vh;
+      width: 100vw;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      box-sizing: border-box;
+    }
+
+    .logo-circle {
+      background: var(--white);
+      border-radius: 50%;
+      width: 110px;
+      height: 110px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: var(--shadow);
+      margin-bottom: 32px;
+      animation: bounceIn 1.2s;
+    }
+
+    .logo-circle span {
+      color: var(--main-green);
+      font-size: 60px;
+      font-weight: bold;
+      font-family: 'Segoe UI', Arial, sans-serif;
+      letter-spacing: 2px;
+    }
+
+    .splash-title {
+      color: var(--white);
+      font-size: 2.3rem;
+      font-weight: 600;
+      letter-spacing: 2px;
+      margin-bottom: 18px;
+      text-shadow: 0 2px 16px rgba(44, 44, 44, 0.2);
+      animation: fadeIn 2s;
+    }
+
+    .splash-subtitle {
+      color: var(--white);
+      font-size: 1.05rem;
+      opacity: 0.85;
+      letter-spacing: 1.2px;
+      margin-bottom: 40px;
+      animation: fadeIn 2.3s;
+    }
+
+    .loader {
+      border: 4px solid rgba(255,255,255,0.18);
+      border-top: 4px solid var(--white);
+      border-radius: 50%;
+      width: 38px;
+      height: 38px;
+      animation: spin 1.2s linear infinite;
+      margin-top: 20px;
+    }
+
+    @keyframes spin {
+      0% { transform: rotate(0deg);}
+      100% { transform: rotate(360deg);}
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to   { opacity: 1; }
+    }
+
+    @keyframes bounceIn {
+      0% { transform: scale(0.2);}
+      60% { transform: scale(1.1);}
+      80% { transform: scale(0.95);}
+      100% { transform: scale(1);}
+    }
+
+    @media (max-width: 480px) {
+      .splash-title { font-size: 1.4rem; }
+      .logo-circle { width: 80px; height: 80px;}
+      .logo-circle span { font-size: 38px;}
+    }
+  </style>
+</head>
+<body>
+  <div class="splash-container">
+    <div class="logo-circle">
+      <span>SM</span>
+    </div>
+    <div class="splash-title">Shop Manager</div>
+    <div class="splash-subtitle">Your Digital Shop Partner</div>
+    <div class="loader"></div>
+  </div>
+  <script>
+    // Change "/home" to your actual home page path if needed
+    setTimeout(function() {
+      window.location.href = "/home.html";
+    }, 3000);
+  </script>
+</body>
+</html>

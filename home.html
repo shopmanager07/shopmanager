@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Shop Manager - Home</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    :root {
+      --main-green: #7ac943;
+      --main-green-dark: #56aa38;
+      --white: #fff;
+      --shadow: 0 8px 32px 0 rgba(34, 49, 63, 0.1);
+    }
+    html, body {
+      height: 100%;
+      margin: 0;
+      padding: 0;
+      background: var(--white);
+      font-family: 'Segoe UI', Arial, sans-serif;
+      min-height: 100vh;
+      min-width: 100vw;
+    }
+    .container {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      box-sizing: border-box;
+      text-align: center;
+      gap: 30px;
+    }
+    .logo-circle {
+      background: var(--main-green);
+      border-radius: 50%;
+      width: 90px;
+      height: 90px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: var(--shadow);
+      margin-bottom: 10px;
+      animation: bounceIn 1s;
+    }
+    .logo-circle span {
+      color: var(--white);
+      font-size: 42px;
+      font-weight: bold;
+      letter-spacing: 2px;
+    }
+    .title {
+      color: var(--main-green-dark);
+      font-size: 2.2rem;
+      font-weight: 600;
+      letter-spacing: 2px;
+      margin-bottom: 8px;
+      text-shadow: 0 2px 16px rgba(44, 44, 44, 0.12);
+      animation: fadeIn 1.1s;
+    }
+    .subtitle {
+      color: #444;
+      font-size: 1.04rem;
+      opacity: 0.90;
+      margin-bottom: 25px;
+      animation: fadeIn 1.5s;
+    }
+    .button-group {
+      display: flex;
+      gap: 22px;
+      justify-content: center;
+      margin-top: 14px;
+      flex-wrap: wrap;
+    }
+    .main-btn {
+      min-width: 150px;
+      padding: 18px 0;
+      background: var(--main-green);
+      color: var(--white);
+      font-size: 1.13rem;
+      font-weight: 600;
+      border: none;
+      border-radius: 12px;
+      box-shadow: var(--shadow);
+      transition: background 0.2s, color 0.2s, transform 0.18s;
+      cursor: pointer;
+      letter-spacing: 1.1px;
+      outline: none;
+      margin-bottom: 8px;
+    }
+    .main-btn:hover, .main-btn:focus {
+      background: var(--main-green-dark);
+      color: var(--white);
+      transform: translateY(-3px) scale(1.045);
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to   { opacity: 1; }
+    }
+    @keyframes bounceIn {
+      0% { transform: scale(0.3);}
+      60% { transform: scale(1.08);}
+      80% { transform: scale(0.96);}
+      100% { transform: scale(1);}
+    }
+    /* Modal and Animation Styles */
+    .modal-bg {
+      display: flex;
+      position: fixed;
+      z-index: 1000;
+      left: 0; top: 0; width: 100vw; height: 100vh;
+      background: rgba(0,0,0,0.18);
+      justify-content: center;
+      align-items: center;
+      animation: fadeInBg 0.22s;
+    }
+    @keyframes fadeInBg {
+      from { background: rgba(0,0,0,0); }
+      to { background: rgba(0,0,0,0.18);}
+    }
+    .modal-content {
+      background: var(--white);
+      border-radius: 22px;
+      padding: 38px 32px 28px 32px;
+      min-width: 330px;
+      box-shadow: 0 8px 32px 0 rgba(34, 49, 63, 0.19);
+      animation: bounceInModal 0.5s;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      position: relative;
+    }
+    @keyframes bounceInModal {
+      0% { transform: scale(0.6); opacity: 0;}
+      70% { transform: scale(1.07); opacity: 1;}
+      85% { transform: scale(0.96);}
+      100% { transform: scale(1);}
+    }
+    .modal-header h2 {
+      color: var(--main-green);
+      margin: 0 0 6px 0;
+      font-size: 1.44rem;
+      font-weight: bold;
+      letter-spacing: 1px;
+      text-align: center;
+    }
+    .modal-desc {
+      color: #555;
+      font-size: 1.03rem;
+      opacity: 0.84;
+      margin-bottom: 22px;
+      text-align: center;
+    }
+    .modal-close {
+      position: absolute;
+      right: 17px;
+      top: 14px;
+      color: #888;
+      font-size: 1.6rem;
+      cursor: pointer;
+      transition: color 0.18s;
+      z-index: 20;
+    }
+    .modal-close:hover {
+      color: var(--main-green-dark);
+    }
+    .shop-id-input {
+      width: 98%;
+      padding: 16px 18px;
+      font-size: 1.14rem;
+      border: 2px solid var(--main-green);
+      border-radius: 13px;
+      outline: none;
+      margin-bottom: 12px;
+      box-shadow: 0 2px 16px rgba(126,217,87,0.09);
+      transition: border-color 0.2s, box-shadow 0.2s;
+      background: #fcfff7;
+      text-align: center;
+      font-weight: 600;
+      letter-spacing: 1px;
+      animation: glowIn 1.4s infinite alternate;
+    }
+    @keyframes glowIn {
+      from { box-shadow: 0 0 6px 1px #7ac94366; }
+      to   { box-shadow: 0 0 20px 3px #7ac94399; }
+    }
+    .modal-btn {
+      width: 100%;
+      padding: 16px 0;
+      background: var(--main-green);
+      color: var(--white);
+      font-size: 1.12rem;
+      font-weight: 700;
+      border: none;
+      border-radius: 12px;
+      box-shadow: 0 3px 12px rgba(126,217,87,0.18);
+      margin-top: 8px;
+      letter-spacing: 1.1px;
+      cursor: pointer;
+      transition: background 0.19s, color 0.19s, transform 0.16s;
+    }
+    .modal-btn:hover, .modal-btn:focus {
+      background: var(--main-green-dark);
+      color: var(--white);
+      transform: scale(1.04);
+    }
+    .modal-error {
+      min-height: 22px;
+      color: #e74c3c;
+      font-size: 1.05rem;
+      margin-bottom: 8px;
+      text-align: center;
+      letter-spacing: 0.5px;
+      font-weight: 500;
+      transition: color 0.13s;
+    }
+    @media (max-width: 600px) {
+      .container { gap: 18px; }
+      .title { font-size: 1.35rem; }
+      .logo-circle { width: 60px; height: 60px;}
+      .logo-circle span { font-size: 27px;}
+      .main-btn { min-width: 110px; font-size: 0.98rem; padding: 12px 5px;}
+      .modal-content { min-width: 85vw; padding: 20px 10vw 24px 10vw;}
+    }
+    @media (max-width: 500px) {
+      .modal-header h2 { font-size: 1.09rem;}
+      .shop-id-input { font-size: 1rem; padding: 12px 8px;}
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="logo-circle">
+      <span>SM</span>
+    </div>
+    <div class="title">Shop Manager</div>
+    <div class="subtitle">Welcome to your digital shop partner</div>
+    <div class="button-group">
+      <button class="main-btn" onclick="openShopIdModal('subscription')">Subscription</button>
+      <button class="main-btn" onclick="openShopIdModal('view3d')">View 3D</button>
+    </div>
+  </div>
+
+  <!-- Shop ID Modal -->
+  <div id="shopIdModal" class="modal-bg" style="display:none;">
+    <div class="modal-content">
+      <div class="modal-header">
+        <span id="modalClose" class="modal-close" onclick="closeShopIdModal()">&times;</span>
+        <h2>Enter Shop ID</h2>
+        <div class="modal-desc">Please enter your Shop ID to proceed.</div>
+      </div>
+      <input type="text" id="shopIdInput" class="shop-id-input" placeholder="Shop ID" autofocus maxlength="32" />
+      <div id="modalError" class="modal-error"></div>
+      <button class="modal-btn" onclick="submitShopId()">Continue</button>
+    </div>
+  </div>
+
+  <!-- Firebase JS SDKs -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script>
+    // Firebase config
+    const firebaseConfig = {
+      apiKey: "AIzaSyCjOLIYBZGSlHqzmq0rEIOLTt44aYvj1Xs",
+      authDomain: "sm-shopmanager-07.firebaseapp.com",
+      projectId: "sm-shopmanager-07",
+      storageBucket: "sm-shopmanager-07.appspot.com",
+      messagingSenderId: "418823907637",
+      appId: "1:418823907637:web:5f6981072625599c85c47c",
+      measurementId: "G-3E6G8KXXR9"
+    };
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.firestore();
+
+    let currentAction = "subscription";
+
+    function openShopIdModal(action) {
+      currentAction = action;
+      document.getElementById('shopIdModal').style.display = 'flex';
+      document.getElementById('shopIdInput').value = '';
+      document.getElementById('modalError').innerText = '';
+      setTimeout(() => document.getElementById('shopIdInput').focus(), 100);
+    }
+
+    function closeShopIdModal() {
+      document.getElementById('shopIdModal').style.display = 'none';
+    }
+
+    function submitShopId() {
+      const shopId = document.getElementById('shopIdInput').value.trim();
+      const errorDiv = document.getElementById('modalError');
+      if (!shopId) {
+        errorDiv.innerText = "Please enter a Shop ID.";
+        return;
+      }
+      errorDiv.innerText = "Checking Shop ID...";
+      db.collection("shops").doc(shopId).get()
+        .then((doc) => {
+          if (doc.exists) {
+            errorDiv.innerText = "";
+            closeShopIdModal();
+            if(currentAction === "subscription") {
+              window.location.href = `subscription.html?shopId=${encodeURIComponent(shopId)}`;
+            } else if(currentAction === "view3d") {
+              window.location.href = `view3d.html?shopId=${encodeURIComponent(shopId)}`;
+            }
+          } else {
+            errorDiv.innerText = "❌ Invalid Shop ID! Please try again.";
+          }
+        })
+        .catch((error) => {
+          errorDiv.innerText = "An error occurred: " + error.message;
+        });
+    }
+
+    // Enter key support
+    document.addEventListener('keydown', function(e) {
+      if (document.getElementById('shopIdModal').style.display === 'flex' && e.key === 'Enter') {
+        submitShopId();
+      }
+      if (e.key === 'Escape') {
+        closeShopIdModal();
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,39 @@
+<!-- bathroom.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Kitchen Size Selection</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <style>
+    body { background: #f3f6fa; margin: 0; font-family: 'Segoe UI', Arial, sans-serif;}
+    h1 { color: #7ED957; margin-top: 46px; text-align: center; font-size: 2.2rem; font-weight: 800; letter-spacing: 2px;}
+    .back-btn {margin: 28px 0 0 18px;}
+    .center { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 64vh;}
+    .size-btn {
+      margin: 18px 0;
+      padding: 34px 70px;
+      font-size: 2rem;
+      font-weight: 700;
+      background: #7ED957;
+      color: #fff;
+      border: none;
+      border-radius: 18px;
+      box-shadow: 0 3px 18px #7ed95736;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .size-btn:hover { background: #62c244; }
+  </style>
+</head>
+<body>
+  <div class="back-btn">
+    <a href="view3d.html"><button style="font-size:1.3rem;padding:6px 18px;border-radius:8px;border:none;background:#fff;color:#7ED957;font-weight:600;box-shadow:0 1px 7px #cfd8dc;">← Back</button></a>
+  </div>
+  <h1>Select Kitchen Size</h1>
+  <div class="center">
+    <button class="size-btn" onclick="window.location.href='kitchen_2x4.html'">2x4</button>
+    <button class="size-btn" onclick="window.location.href='kitchen_18x12.html'">18x12</button>
+  </div>
+</body>
+</html>
